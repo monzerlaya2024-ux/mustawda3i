@@ -35,7 +35,7 @@ jobs:
       - name: App name, permissions, signing key
         run: |
           sed -i 's|<string name="app_name">.*</string>|<string name="app_name">مستودعي</string>|; s|<string name="title_activity_main">.*</string>|<string name="title_activity_main">مستودعي</string>|' android/app/src/main/res/values/strings.xml
-          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />|' android/app/src/main/AndroidManifest.xml
           mkdir -p ~/.android
           cp mustawda3i.keystore ~/.android/debug.keystore
       - name: Accept Android licenses
