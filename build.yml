@@ -35,7 +35,21 @@ jobs:
       - name: App name, permissions, signing key
         run: |
           sed -i 's|<string name="app_name">.*</string>|<string name="app_name">مستودعي</string>|; s|<string name="title_activity_main">.*</string>|<string name="title_activity_main">مستودعي</string>|' android/app/src/main/res/values/strings.xml
-          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />|' android/app/src/main/AndroidManifest.xml
+          cat > fix_manifest.py <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          add = ''
+          for x in ['android.permission.CAMERA', 'android.permission.POST_NOTIFICATIONS']:
+              if x not in s:
+                  add += '    <uses-permission android:name="%s" />\n' % x
+          for x in ['android.hardware.camera', 'android.hardware.camera.autofocus']:
+              if '"%s"' % x not in s:
+                  add += '    <uses-feature android:name="%s" android:required="false" />\n' % x
+          s = s.replace('</manifest>', add + '</manifest>')
+          open(p, 'w', encoding='utf-8').write(s)
+          print(s)
+          PY
+          python3 fix_manifest.py
           mkdir -p ~/.android
           cp mustawda3i.keystore ~/.android/debug.keystore
       - name: Accept Android licenses
@@ -46,6 +60,11 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+      - name: Verify camera permission inside the APK
+        run: |
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1)
+          $AAPT dump permissions android/app/build/outputs/apk/debug/app-debug.apk | tee perms.txt
+          grep -q "android.permission.CAMERA" perms.txt
       - uses: actions/upload-artifact@v4
         with:
           name: mustawda3i-apk
